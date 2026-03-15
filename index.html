@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Guide - No Duplicates</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Pyidaungsu', sans-serif; background: #f8f9fa; margin: 0; padding: 15px; }
+        header { text-align: center; padding: 25px 0; background: #fff; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 25px; border-bottom: 5px solid #ff4757; }
+        
+        /* ခလုတ်များ စီစဉ်မှု */
+        .button-list { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        
+        .nav-card {
+            background: white; border-radius: 15px; padding: 20px;
+            display: flex; align-items: center; gap: 15px;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 10px solid #333;
+        }
+        .nav-card:active { transform: scale(0.96); }
+        .nav-card p { margin: 0; font-weight: bold; font-size: 17px; color: #2f3542; }
+
+        /* ခလုတ်အရောင်ခွဲခြားခြင်း */
+        .color-0 { border-left-color: #ff4757; } .color-0 i { color: #ff4757; }
+        .color-1 { border-left-color: #2e86de; } .color-1 i { color: #2e86de; }
+        .color-2 { border-left-color: #2ecc71; } .color-2 i { color: #2ecc71; }
+        .color-3 { border-left-color: #f1c40f; } .color-3 i { color: #f1c40f; }
+        .color-4 { border-left-color: #9b59b6; } .color-4 i { color: #9b59b6; }
+        .color-5 { border-left-color: #e67e22; } .color-5 i { color: #e67e22; }
+        .color-6 { border-left-color: #1abc9c; } .color-6 i { color: #1abc9c; }
+        .color-7 { border-left-color: #57606f; } .color-7 i { color: #57606f; }
+
+        /* Detail View */
+        #detail-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 1000; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        .back-btn { background: #2f3542; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-weight: bold; }
+        
+        .admin-box { background: #fff5f5; padding: 20px; border: 2px dashed #ff4757; border-radius: 12px; margin-bottom: 30px; }
+        textarea { width: 100%; height: 120px; padding: 12px; margin-top: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        .save-btn { background: #ff4757; color: #fff; border: none; padding: 16px; width: 100%; border-radius: 8px; margin-top: 15px; font-weight: bold; cursor: pointer; font-size: 16px; }
+
+        .step-item { background: #fff; border: 1px solid #eee; padding: 18px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .step-num { font-weight: bold; color: #ff4757; font-size: 14px; margin-bottom: 8px; display: block; border-bottom: 1px solid #f1f2f6; padding-bottom: 5px; }
+        .step-text { font-size: 16px; line-height: 1.6; white-space: pre-wrap; display: block; margin-top: 10px; }
+        .step-img { width: 100%; border-radius: 10px; margin-top: 15px; border: 1px solid #f1f2f6; }
+
+        #loading { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 2000; align-items: center; justify-content: center; font-weight: bold; flex-direction: column; }
+        .loader { border: 5px solid #f3f3f3; border-top: 5px solid #ff4757; border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .add-topic-btn { position: fixed; bottom: 30px; right: 30px; background: #2f3542; color: #fff; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); cursor: pointer; z-index: 500; }
+    </style>
+</head>
+<body>
+
+<div id="loading"><div class="loader"></div>ဒေတာများကို စင့်ခ်လုပ်နေပါသည်...</div>
+
+<header>
+    <h2 style="margin:0;">📔 INTERN TRAINING GUIDE</h2>
+</header>
+
+<div class="button-list" id="menu"></div>
+
+<div class="add-topic-btn" onclick="addNewTopic()">+</div>
+
+<div id="detail-view">
+    <button class="back-btn" onclick="closeDetail()"><i class="fas fa-arrow-left"></i> BACK</button>
+    <h2 id="view-title" style="margin-bottom: 25px; padding-bottom: 10px; border-bottom: 3px solid #ff4757;"></h2>
+
+    <div class="admin-box">
+        <label style="font-weight: bold;"><i class="fas fa-edit"></i> အဆင့်သစ် ထည့်သွင်းရန်:</label>
+        <textarea id="text-input" placeholder="လမ်းညွှန်ချက်စာသားကို ဒီမှာ ရိုက်ထည့်ပါ..."></textarea>
+        <input type="file" id="file-input" accept="image/*" style="margin-top:15px; width:100%;">
+        <button class="save-btn" id="save-btn" onclick="uploadData()">☁️ CLOUD ပေါ်သို့ သိမ်းမည်</button>
+    </div>
+
+    <div id="display-area"></div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby6CvZFznnqlcUje9b4K1v2J5Ohu6aOPlo0xtyxiKXLePScCTT5YaKnEsHMpFtFozPjbw/exec';
+    
+    let allData = [];
+    let currentTopic = "";
+
+    function init() {
+        document.getElementById('loading').style.display = 'flex';
+        fetch(scriptURL)
+        .then(res => res.json())
+        .then(data => {
+            allData = data;
+            renderMenu();
+            document.getElementById('loading').style.display = 'none';
+        });
+    }
+
+    function renderMenu() {
+        const menu = document.getElementById('menu');
+        menu.innerHTML = "";
+        
+        // **အရေးကြီးဆုံးအပိုင်း:** နာမည်တူတာတွေကို ဖယ်ပြီး ခလုတ်တစ်ခုစီပဲ ထုတ်မယ်
+        const categories = [...new Set(allData.map(item => item.category))].filter(c => c);
+        
+        categories.forEach((title, index) => {
+            const div = document.createElement('div');
+            // အရောင်ခွဲတဲ့စနစ်
+            const colorIdx = index % 8;
+            div.className = `nav-card color-${colorIdx}`;
+            div.innerHTML = `<i class="fas fa-folder-open"></i><p>${title}</p >`;
+            div.onclick = () => openDetail(title);
+            menu.appendChild(div);
+        });
+    }
+
+    function addNewTopic() {
+        const name = prompt("ခေါင်းစဉ်အသစ် အမည်ရိုက်ပါ:");
+        if (name) openDetail(name);
+    }
+
+    function openDetail(title) {
+        currentTopic = title;
+        document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('view-title').innerText = title;
+        renderSteps();
+    }
+
+    function uploadData() {
+        const text = document.getElementById('text-input').value;
+        const file = document.getElementById('file-input').files[0];
+        if (!text && !file) return alert("အချက်အလက် ထည့်ပါ");
+
+        document.getElementById('loading').style.display = 'flex';
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => sendRequest(text, e.target.result);
+            reader.readAsDataURL(file);
+        } else {
+            sendRequest(text, "");
+        }
+    }
+
+    function sendRequest(txt, img) {
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({ category: currentTopic, text: txt, img: img })
+        }).then(() => {
+            document.getElementById('text-input').value = "";
+            document.getElementById('file-input').value = "";
+            setTimeout(init, 2500); // သိမ်းပြီးရင် data ပြန် refresh လုပ်မယ်
+        });
+    }
+
+    function renderSteps() {
+        const container = document.getElementById('display-area');
+        container.innerHTML = "";
+        const filtered = allData.filter(item => item.category === currentTopic);
+        
+        filtered.forEach((item, index) => {
+            if(!item.text && !item.img) return;
+            const div = document.createElement('div');
+            div.className = 'step-item';
+            div.innerHTML = `
+                <span class="step-num">STEP (${index + 1})</span>
+                <div class="step-text">${item.text}</div>
+                ${item.img ? `< img src="${item.img}" class="step-img">` : ""}
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function closeDetail() { document.getElementById('detail-view').style.display = 'none'; }
+    
+    init(); // Start
+</script>
+</body>
+</html>
